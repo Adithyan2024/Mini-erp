@@ -15,9 +15,7 @@ for (const key of ['MONGODB_URI', 'JWT_SECRET']) {
 }
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-
+app.use(cors({ origin: process.env.CLIENT_URL || '*' }));app.use(express.json());
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
