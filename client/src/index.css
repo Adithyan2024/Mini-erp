@@ -178,3 +178,27 @@ td {
   text-align: center;
   margin-top: 20vh;
 }
+/* Hide the browser's built-in password eye (Edge/Chromium) so only ours shows */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Hide Safari's credential/autofill button inside the field */
+input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+/* Center the icon exactly */
+.login .password-toggle svg {
+  display: block;
+}
+
+.login .password-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
