@@ -6,6 +6,30 @@ import { protect, allow } from '../middleware/auth.js';
 const router = Router();
 router.use(protect);
 
+const ownerFilter = (req) =>
+  req.user.role === 'superadmin' ? {} : { user: req.user._id };
+
+// EDIT (superadmin + employee)
+router.put('/:id', async (req, res) => {
+  const detail = await EmployeeDetail.findOneAndUpdate(
+    { _id: req.params.id, ...ownerFilter(req) },
+    pick(req.body),
+    { new: true, runValidators: true }
+  );
+  if (!detail) return res.status(404).json({ message: 'Not found' });
+  res.json(detail);
+});
+
+// DELETE (superadmin + employee)
+router.delete('/:id', async (req, res) => {
+  const detail = await EmployeeDetail.findOneAndDelete({
+    _id: req.params.id,
+    ...ownerFilter(req),
+  });
+  if (!detail) return res.status(404).json({ message: 'Not found' });
+  res.json({ message: 'Deleted' });
+});
+
 const pick = ({ phone, department, designation, salary, address }) =>
   ({ phone, department, designation, salary, address });
 

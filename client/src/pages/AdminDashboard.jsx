@@ -11,6 +11,8 @@ export default function AdminDashboard() {
   const [emp, setEmp] = useState({ name: '', email: '', password: '' });
   const [det, setDet] = useState(emptyDetail);
   const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(null);
+const [editForm, setEditForm] = useState({});
 
   const load = async () => {
     const [u, d] = await Promise.all([api.get('/users'), api.get('/details')]);
@@ -33,7 +35,22 @@ export default function AdminDashboard() {
       setDet(emptyDetail); setMsg('Details added'); load();
     } catch (err) { setMsg(errMsg(err)); }
   };
+  const startEdit = (d) => { setEditing(d._id); setEditForm(d); };
 
+const saveEdit = async () => {
+  try {
+    await api.put(`/details/${editing}`, editForm);
+    setEditing(null); setMsg('Details updated'); load();
+  } catch (err) { setMsg(errMsg(err)); }
+};
+
+const removeDetail = async (id) => {
+  if (!confirm('Delete these details?')) return;
+  try {
+    await api.delete(`/details/${id}`);
+    setMsg('Details deleted'); load();
+  } catch (err) { setMsg(errMsg(err)); }
+};
   const withoutDetails = employees.filter((e) => !details.some((d) => d.user?._id === e._id));
 
   return (
@@ -66,18 +83,49 @@ export default function AdminDashboard() {
 
       <div className="card">
         <h3>All Employee Details</h3>
-        <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Dept</th><th>Designation</th><th>Salary</th><th>Address</th></tr></thead>
-          <tbody>
-            {details.map((d) => (
-              <tr key={d._id}>
-                <td>{d.user?.name}</td><td>{d.user?.email}</td><td>{d.phone}</td>
-                <td>{d.department}</td><td>{d.designation}</td><td>{d.salary}</td><td>{d.address}</td>
-              </tr>
+  <table>
+  <thead>
+    <tr>
+      <th>Name</th><th>Email</th><th>Phone</th><th>Dept</th>
+      <th>Designation</th><th>Salary</th><th>Address</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {details.map((d) => (
+      <tr key={d._id}>
+        <td>{d.user?.name}</td>
+        <td>{d.user?.email}</td>
+        {editing === d._id ? (
+          <>
+            {['phone', 'department', 'designation', 'salary', 'address'].map((f) => (
+              <td key={f}>
+                <input
+                  type={f === 'salary' ? 'number' : 'text'}
+                  value={editForm[f] ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm, [f]: e.target.value })}
+                />
+              </td>
             ))}
-            {!details.length && <tr><td colSpan="7">No details yet</td></tr>}
-          </tbody>
-        </table>
+            <td>
+              <button onClick={saveEdit}>Save</button>{' '}
+              <button onClick={() => setEditing(null)}>Cancel</button>
+            </td>
+          </>
+        ) : (
+          <>
+            <td>{d.phone}</td><td>{d.department}</td><td>{d.designation}</td>
+            <td>{d.salary}</td><td>{d.address}</td>
+            <td>
+              <button onClick={() => startEdit(d)}>Edit</button>{' '}
+              <button className="danger" onClick={() => removeDetail(d._id)}>Delete</button>
+            </td>
+          </>
+        )}
+      </tr>
+    ))}
+    {!details.length && <tr><td colSpan="8">No details yet</td></tr>}
+  </tbody>
+</table>
       </div>
     </div>
   );
