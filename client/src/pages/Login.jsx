@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../api';
 import { Eye, EyeOff } from 'lucide-react';
-import './index.css';
+
 
 export default function Login() {
   const { login } = useAuth();
